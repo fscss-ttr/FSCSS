@@ -52,6 +52,7 @@
 }
 `}
 
+/* ---------- Layout helpers ---------- */
 @define st-container(st:body){`
 @use(st){
 min-height: 100vh;
@@ -79,6 +80,7 @@ box-shadow:
 }
 `}
 
+/* ---------- Linear chart (Cartesian) ---------- */
 @define st-chart(p1: 88, p2: 59, p3: 70, p4: 35, p5: 58, p6: 22, p7: 42, p8: 55){
 --st-p1: num(100 - @use(p1))%;
 --st-p2: num(100 - @use(p2))%;
@@ -145,7 +147,7 @@ inline("{}
       }
     ")
     inline("{}
-      @arr.@use(p)-reversed-idx[] {
+      @arr.@use(p)-reversed-idx[] reverse {
         $i: @arr.@use(p)-reversed-idx[];
         $isLast: equal($i, 1);
 
@@ -162,8 +164,11 @@ inline("{}
 @define st-chart-dot(st:.st-chart-dot, x:0, y:0, size: 12px){`
 @use(st){
   position: absolute;
-  left: calc( @use(x)% - 6px);
-  top: calc(num(-<@use(y)> +100)% - 6px);
+  left: @use(x)%;
+
+  top: num(-<@use(y)> +100)%;
+
+  transform: translate(-50%, -50%);
   %2(width, height[: @use(size);])
   border-radius: 50%;
   background: #fff;
@@ -244,6 +249,7 @@ transform-origin: left;
 }
 `}
 
+
 @define st-stat-card(st:.st-stat-card){`
 @use(st) {
 background: var(--st-card);
@@ -285,6 +291,7 @@ font-weight: 600;
   }
 `}
 
+/* Write --st-sxN / --st-syN (angle 0° at top) */
 @define st-spider-points(p, rmax:42){`
 inline("
 @arr @use(p)-idx[count(@arr.@use(p)!.length, 1)]
@@ -386,6 +393,7 @@ empty{ /* preserve */ }
   }
 `}
 
+
 @define st-spider-spokes(st:.st-spider-spokes, p){`
   @use(st){
     position: absolute;
@@ -410,6 +418,7 @@ empty{ /* preserve */ }
     );
   }
 `}
+
 
 @define st-spider-spokes-n(st:.st-spider-spokes, n:6){`
   @use(st){
