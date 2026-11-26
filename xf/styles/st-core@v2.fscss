@@ -3,7 +3,6 @@
    Pure CSS charts + polar/radar (spider) for the FSCSS ecosystem
    Requires FSCSS ≥ 1.2.3
    ============================================================ */
-
 @define st-root(root:root){`
 :@use(root){
 /* colors */
@@ -52,7 +51,7 @@
 }
 `}
 
-/* ---------- Layout helpers ---------- */
+
 @define st-container(st:body){`
 @use(st){
 min-height: 100vh;
@@ -80,7 +79,7 @@ box-shadow:
 }
 `}
 
-/* ---------- Linear chart (Cartesian) ---------- */
+
 @define st-chart(p1: 88, p2: 59, p3: 70, p4: 35, p5: 58, p6: 22, p7: 42, p8: 55){
 --st-p1: num(100 - @use(p1))%;
 --st-p2: num(100 - @use(p2))%;
@@ -184,8 +183,9 @@ empty{
   @use(st)@arr.@use(p)-idx[] {
     $i: @arr.@use(p)-idx[];
   position: absolute;
-  left: calc( num( <$i - 1> * 100 / <@arr.@use(p)!.length - 1>)% - 6px);
-  top: calc(var(--st-p$i) - 6px);
+  left: num( <$i - 1> * 100 / <@arr.@use(p)!.length - 1>)%;
+  top: var(--st-p$i);
+  transform: translate(-50%, -50%);
   %2(width, height[: @use(size);]) border-radius: 50%; background: #fff; border: 2.5px solid var(--st-accent);
   }
 `}
@@ -237,7 +237,6 @@ opacity: .8;
 }
 `}
 
-
 @define st-cat-bar-fill(st:.st-cat-bar-fill, range:0){`
 @use(st){
 --st-cat-bar-fill-range: @use(range)%;
@@ -248,7 +247,6 @@ background: linear-gradient(90deg, var(--st-accent), var(--st-accent-2));
 transform-origin: left;
 }
 `}
-
 
 @define st-stat-card(st:.st-stat-card){`
 @use(st) {
@@ -291,7 +289,7 @@ font-weight: 600;
   }
 `}
 
-/* Write --st-sxN / --st-syN (angle 0° at top) */
+
 @define st-spider-points(p, rmax:42){`
 inline("
 @arr @use(p)-idx[count(@arr.@use(p)!.length, 1)]
@@ -418,7 +416,6 @@ empty{ /* preserve */ }
     );
   }
 `}
-
 
 @define st-spider-spokes-n(st:.st-spider-spokes, n:6){`
   @use(st){
