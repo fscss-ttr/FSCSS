@@ -1,0 +1,211 @@
+/*
+ CJ UI KIT
+ Reusable FSCSS component library
+*/
+
+
+
+@define cj-root(root:root){
+  `
+  :@use(root){
+    --cj-primary: #16a36a;
+    --cj-primary-dark: #108052;
+    --cj-secondary: #2563eb;
+    --cj-danger: #dc3545;
+    --cj-warning: #f59e0b;
+    --cj-success: #16a36a;
+    --cj-info: #0ea5e9;
+
+    --cj-bg: #f8fafc;
+    --cj-surface: #ffffff;
+    --cj-text: #17202a;
+    --cj-muted: #64748b;
+    --cj-border: #e2e8f0;
+
+    --cj-radius-sm: 6px;
+    --cj-radius: 10px;
+    --cj-radius-lg: 16px;
+    --cj-radius-xl: 22px;
+
+    --cj-shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+    --cj-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    --cj-shadow-lg: 0 12px 30px rgba(0,0,0,0.12);
+  }
+  `
+}
+
+
+
+
+@define cj-button(pad: 12px 20px, radius: 10px) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: @use(pad);
+  border: 1px solid transparent;
+  border-radius: @use(radius);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+@define cj-primary(bg: #16a36a, color: white) {
+  background: @use(bg);
+  color: @use(color);
+}
+
+@define cj-secondary(bg: #2563eb, color: white) {
+  background: @use(bg);
+  color: @use(color);
+}
+
+@define cj-outline(color: #16a36a) {
+  background: transparent;
+  color: @use(color);
+  border-color: @use(color);
+}
+
+@define cj-ghost(color: #16a36a) {
+  background: transparent;
+  color: @use(color);
+}
+
+@define cj-danger(bg: #dc3545, color: white) {
+  background: @use(bg);
+  color: @use(color);
+}
+
+@define cj-button-sm(pad: 8px 12px) {
+  padding: @use(pad);
+  font-size: 12px;
+}
+
+@define cj-button-lg(pad: 15px 24px) {
+  padding: @use(pad);
+  font-size: 16px;
+}
+
+
+
+@define cj-card(pad: 20px, radius: 16px) {
+  background: var(--cj-surface);
+  color: var(--cj-text);
+  padding: @use(pad);
+  border: 1px solid var(--cj-border);
+  border-radius: @use(radius);
+  box-shadow: var(--cj-shadow-sm);
+}
+
+@define cj-card-interactive() {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+@define cj-stat-card() {
+  background: var(--cj-surface);
+  padding: 20px;
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-lg);
+  box-shadow: var(--cj-shadow-sm);
+}
+
+
+
+@define cj-badge(bg: #dcfce7, color: #166534) {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: @use(bg);
+  color: @use(color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@define cj-badge-success() {
+  background: #dcfce7;
+  color: #166534;
+}
+
+@define cj-badge-warning() {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+@define cj-badge-danger() {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+@define cj-badge-info() {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+@define cj-badge-neutral() {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+
+
+@define cj-alert(bg: #eff6ff, color: #1d4ed8) {
+  padding: 14px 16px;
+  border-radius: var(--cj-radius);
+  background: @use(bg);
+  color: @use(color);
+  border-left: 4px solid @use(color);
+}
+
+@define cj-alert-success() {
+  background: #ecfdf5;
+  color: #047857;
+  border-left: 4px solid #10b981;
+}
+
+@define cj-alert-warning() {
+  background: #fffbeb;
+  color: #92400e;
+  border-left: 4px solid #f59e0b;
+}
+
+@define cj-alert-danger() {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-left: 4px solid #ef4444;
+}
+
+@define cj-alert-info() {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-left: 4px solid #3b82f6;
+}
+
+
+
+@define cj-input() {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius);
+  background: var(--cj-surface);
+  color: var(--cj-text);
+  font-size: 14px;
+  outline: none;
+}
+
+
+@define cj-avatar(size: 44px) {
+  width: @use(size);
+  height: @use(size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 700;
+  overflow: hidden;
+}
