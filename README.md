@@ -28,6 +28,7 @@ xfcmds is the package and automation layer of the FSCSS IDE.
 
 The registry [xfcmds/cmd.json](/xfcmds/) in this repo, which maps packages and commands to scripts.
 
+xfcmd cli: [fscss-ttr/xfcmd](https://github.com/fscss-ttr/xfcmd)
 
 ---
 
