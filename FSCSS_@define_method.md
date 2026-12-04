@@ -1,5 +1,7 @@
 # FSCSS @define 
 
+**[See docs](https://fscss.devtem.org/define)**
+
 *For version 1.1.15+*
 
 > Reusable style definitions for generating CSS blocks and property groups.
