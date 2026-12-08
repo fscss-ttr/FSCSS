@@ -18,4 +18,4 @@ end
 open file {file}
 compile
 show terminal
-say "Import it anywhere with: @import((*) from {import})"
+say "Import it anywhere with: @import((*) from {import}). double check it usage example to avoid errors"
