@@ -3,8 +3,6 @@
  Reusable FSCSS component library
 */
 
-
-
 @define cj-root(root:root){
   `
   :@use(root){
@@ -48,7 +46,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 @define cj-primary(bg: #16a36a, color: white) {
@@ -110,7 +108,6 @@
   border-radius: var(--cj-radius-lg);
   box-shadow: var(--cj-shadow-sm);
 }
-
 
 
 @define cj-badge(bg: #dcfce7, color: #166534) {
@@ -193,7 +190,6 @@
   background: var(--cj-surface);
   color: var(--cj-text);
   font-size: 14px;
-  outline: none;
 }
 
 
