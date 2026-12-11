@@ -1,5 +1,6 @@
 @define gap{`
 @arr gap[count(200)]
+empty { /* preserve */ } 
 .gap-@arr.gap[]{
 gap: @arr.gap[]px;
 }
