@@ -6,7 +6,7 @@
    Focus: presentation only — no models, no streaming logic.
    One composition foundation → many visual languages.
    ============================================================ */
-   
+
 @define ai-root(root:root){`
 :@use(root){
   /* surfaces */
@@ -175,6 +175,7 @@
 }
 `}
 
+
 @define ai-shell(sel:.ai-shell){`
 @use(sel){
   display: grid;
@@ -326,6 +327,7 @@
 }
 `}
 
+
 @define ai-prompt(sel:.ai-prompt){`
 @use(sel){
   display: flex;
@@ -362,7 +364,6 @@
   box-shadow: 0 0 0 3px var(--ai-ring);
 }
 `}
-
 @define ai-prompt-send(sel:.ai-prompt-send){`
 @use(sel){
   flex-shrink: 0;
@@ -375,10 +376,14 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background var(--ai-duration) var(--ai-ease), transform 100ms ease;
+  transition: background var(--ai-duration) var(--ai-ease), transform 100ms ease, box-shadow var(--ai-duration) var(--ai-ease);
 }
 @use(sel):hover {
   background: var(--ai-accent-2);
+}
+@use(sel):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ai-ring);
 }
 @use(sel):active {
   transform: scale(0.96);
@@ -521,7 +526,6 @@
 }
 `}
 
-
 @define ai-workflow(sel:.ai-workflow){`
 @use(sel){
   display: flex;
@@ -572,7 +576,6 @@
 }
 `}
 
-
 @define ai-usage(sel:.ai-usage){`
 @use(sel){
   display: grid;
@@ -611,7 +614,6 @@
 @use(sel) .ai-stat-delta.down { color: var(--ai-danger); }
 `}
 
-
 @define ai-tools(sel:.ai-tools){`
 @use(sel){
   display: flex;
@@ -642,7 +644,6 @@
 }
 `}
 
-
 @define ai-card(sel:.ai-card){`
 @use(sel){
   background: var(--ai-card);
@@ -667,11 +668,11 @@
 }
 `}
 
+
 @define ai-compose-minimal(root:root){`
   @ai-root(@use(root))
   @ai-theme-minimal(@use(root))
 `}
-
 
 @define ai-compose-copilot(root:root){`
   @ai-root(@use(root))
@@ -689,7 +690,22 @@
   @ai-theme-support(@use(root))
 `}
 
+
 @define ai-compose-dashboard(root:root){`
   @ai-root(@use(root))
   @ai-theme-dashboard(@use(root))
 `}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-message {
+    animation: none !important;
+  }
+  .ai-stream::after {
+    animation: none !important;
+    opacity: 1;
+  }
+  .ai-thinking .ai-dot {
+    animation: none !important;
+    opacity: 0.7;
+  }
+}
