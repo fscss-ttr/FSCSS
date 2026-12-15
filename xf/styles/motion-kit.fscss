@@ -1,0 +1,139 @@
+/* ==============================================
+                  MOTION KIT
+   Version: 0.1.0
+   Developer: Ebele
+   GitHub | ebele-4a-reason
+============================================== */
+
+
+/* ==============================================
+                  MOTION ROOT
+============================================== */
+
+@define xy-motion-root() {
+    --motion-duration: 300ms;
+    --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --motion-distance: 1rem;
+    --motion-stagger-delay: 80ms;
+}
+
+:root {
+    @xy-motion-root()
+}
+
+
+/* ==============================================
+                    FADE IN
+============================================== */
+
+/* Animation Definition */
+
+@define xy-fade-in-keyframes() {
+`
+    @keyframes motion-kit-fade-in {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+`
+}
+
+/* Register Animation */
+
+@xy-fade-in-keyframes()
+
+/* Reusable Helper */
+
+@define xy-fade-in(selector) {
+`
+    @use(selector) {
+        animation: motion-kit-fade-in
+                   var(--mk-duration, var(--motion-duration))
+                   var(--motion-ease)
+                   both;
+    }
+`
+}
+
+
+/* ==============================================
+                    SLIDE UP
+============================================== */
+
+/* Animation Definition */
+
+@define xy-slide-up-keyframes() {
+`
+    @keyframes motion-kit-slide-up {
+        from {
+            opacity: 0;
+            transform: translateY(var(--motion-distance));
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`
+}
+
+/* Register Animation */
+
+@xy-slide-up-keyframes()
+
+/* Reusable Helper */
+
+@define xy-slide-up(selector) {
+`
+    @use(selector) {
+        animation: motion-kit-slide-up
+                   var(--mk-duration, var(--motion-duration))
+                   var(--motion-ease)
+                   both;
+    }
+`
+}
+
+
+/* ==============================================
+                  HOVER LIFT
+============================================== */
+
+/* Reusable Helper */
+
+@define xy-hover-lift(selector) {
+`
+    @use(selector) {
+        transition: transform
+                    var(--mk-duration, var(--motion-duration))
+                    var(--motion-ease);
+    }
+
+    @use(selector):hover {
+        transform: translateY(calc(var(--motion-distance) * -0.5));
+    }
+`
+}
+
+
+/* ==============================================
+                    STAGGER
+============================================== */
+
+/* Reusable Helper */
+
+@define xy-stagger(selector, n:8) {
+`
+  @arr _xy-@use(n)-stagger[count(@use(n), 1)]
+    
+  @use(selector):nth-child(@arr._xy-@use(n)-stagger[]) {
+    $i: @arr._xy-@use(n)-stagger[];
+    animation-delay: calc(var(--motion-stagger-delay) * $i!);
+  }
+`
+} 
