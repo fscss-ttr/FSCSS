@@ -1,6 +1,6 @@
 /* ==============================================
                   MOTION KIT
-   Version: 0.1.0
+   Version: 0.1.1
    Developer: Ebele
    GitHub | ebele-4a-reason
 ============================================== */
@@ -26,27 +26,16 @@
                     FADE IN
 ============================================== */
 
-/* Animation Definition */
-
 @define xy-fade-in-keyframes() {
 `
     @keyframes motion-kit-fade-in {
-        from {
-            opacity: 0;
-        }
-
-        to {
-            opacity: 1;
-        }
+        from { opacity: 0; }
+        to   { opacity: 1; }
     }
 `
 }
 
-/* Register Animation */
-
 @xy-fade-in-keyframes()
-
-/* Reusable Helper */
 
 @define xy-fade-in(selector) {
 `
@@ -64,8 +53,6 @@
                     SLIDE UP
 ============================================== */
 
-/* Animation Definition */
-
 @define xy-slide-up-keyframes() {
 `
     @keyframes motion-kit-slide-up {
@@ -73,7 +60,6 @@
             opacity: 0;
             transform: translateY(var(--motion-distance));
         }
-
         to {
             opacity: 1;
             transform: translateY(0);
@@ -82,11 +68,7 @@
 `
 }
 
-/* Register Animation */
-
 @xy-slide-up-keyframes()
-
-/* Reusable Helper */
 
 @define xy-slide-up(selector) {
 `
@@ -103,8 +85,6 @@
 /* ==============================================
                   HOVER LIFT
 ============================================== */
-
-/* Reusable Helper */
 
 @define xy-hover-lift(selector) {
 `
@@ -125,15 +105,28 @@
                     STAGGER
 ============================================== */
 
-/* Reusable Helper */
-
 @define xy-stagger(selector, n:8) {
 `
   @arr _xy-@use(n)-stagger[count(@use(n), 1)]
-    
+
   @use(selector):nth-child(@arr._xy-@use(n)-stagger[]) {
     $i: @arr._xy-@use(n)-stagger[];
     animation-delay: calc(var(--motion-stagger-delay) * $i!);
   }
 `
-} 
+}
+
+
+/* ==============================================
+              REDUCED MOTION
+============================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
