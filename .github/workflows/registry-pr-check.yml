@@ -1,13 +1,17 @@
 
-name: FSCSS Registry PR Validator
+name: FSCSS Registry PR Check
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request:
     branches:
       - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
     paths:
-      - assets/scripts/libs.json
+      - "assets/scripts/libs.json"
 
 permissions:
   contents: read
@@ -15,277 +19,306 @@ permissions:
 
 jobs:
   validate-registry:
-    name: Validate FSCSS Libraries
+    name: Validate FSCSS Registry
     runs-on: ubuntu-latest
 
     steps:
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install xfcmd CLI
+      - name: Install xfcmd
         run: npm install --global xfcmd
 
-      - name: Validate registry and libraries
+      - name: Validate registry and library URLs
         uses: actions/github-script@v7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           script: |
-            const fs = require('fs');
-            const { spawnSync } = require('child_process');
-
+            const { owner, repo } = context.repo;
             const pr = context.payload.pull_request;
-            const marker = '<!-- fscss-registry-validator -->';
 
-            const warnings = [];
+            const marker = "<!-- fscss-registry-validator -->";
+
             const failures = [];
+            const warnings = [];
             const passed = [];
 
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
+            let registry;
 
-            // Retrieve the proposed file without checking out PR code.
-            let source;
-
+            // Retrieve the proposed file directly from the PR commit.
             try {
               const response = await github.rest.repos.getContent({
                 owner,
                 repo,
-                path: 'assets/scripts/libs.json',
+                path: "assets/scripts/libs.json",
                 ref: pr.head.sha
               });
 
-              if (Array.isArray(response.data) ||
-                  response.data.type !== 'file') {
-                throw new Error('Registry path is not a file.');
+              if (
+                Array.isArray(response.data) ||
+                !response.data.content
+              ) {
+                throw new Error("libs.json was not returned as a file.");
               }
 
-              source = Buffer.from(
+              const content = Buffer.from(
                 response.data.content,
-                'base64'
-              ).toString('utf8');
+                "base64"
+              ).toString("utf8");
 
+              registry = JSON.parse(content);
+
+              core.info("libs.json contains valid JSON.");
             } catch (error) {
-              failures.push(
-                'Could not retrieve proposed libs.json: ' + error.message
-              );
+              failures.push(`Invalid registry file: ${error.message}`);
             }
 
-            let registry = null;
+            // Validate the registry structure.
             let remotes = [];
 
-            // JSON validation
-            if (source !== undefined) {
-              try {
-                registry = JSON.parse(source);
-                passed.push('libs.json is valid JSON.');
-
-                if (!registry ||
-                    typeof registry !== 'object' ||
-                    Array.isArray(registry)) {
-                  throw new Error('Root must be a JSON object.');
-                }
-
-                if (!Array.isArray(registry.remotes)) {
-                  throw new Error('"remotes" must be an array.');
-                }
-
+            if (registry) {
+              if (
+                typeof registry !== "object" ||
+                Array.isArray(registry)
+              ) {
+                failures.push("Registry root must be a JSON object.");
+              } else if (!Array.isArray(registry.remotes)) {
+                failures.push("Registry must contain a remotes array.");
+              } else {
                 remotes = registry.remotes;
-                passed.push(
-                  'remotes is an array (' + remotes.length + ' entries).'
-                );
-
-              } catch (error) {
-                failures.push('Registry JSON/schema error: ' + error.message);
+                passed.push("Registry JSON structure is valid.");
               }
             }
 
-            // URL validation and duplicate detection
+            // Validate GitHub repository URLs.
+            const validUrls = [];
             const seen = new Set();
-            const valid = [];
 
-            if (registry && Array.isArray(registry.remotes)) {
-              for (let i = 0; i < remotes.length; i++) {
-                const value = remotes[i];
-                const label = 'remotes[' + i + ']';
+            for (const [index, entry] of remotes.entries()) {
+              const label = `remotes[${index}]`;
 
-                if (typeof value !== 'string') {
-                  failures.push(label + ' must be a string.');
-                  continue;
-                }
-
-                let url;
-
-                try {
-                  url = new URL(value);
-
-                  if (
-                    url.protocol !== 'https:' ||
-                    url.hostname !== 'github.com' ||
-                    url.username ||
-                    url.password ||
-                    url.search ||
-                    url.hash
-                  ) {
-                    throw new Error('Expected a public HTTPS GitHub URL.');
-                  }
-
-                  const parts = url.pathname
-                    .split('/')
-                    .filter(Boolean);
-
-                  if (
-                    parts.length !== 2 ||
-                    !/^[a-zA-Z0-9-]+$/.test(parts[0]) ||
-                    !/^[a-zA-Z0-9_.-]+$/.test(
-                      parts[1].replace(/\.git$/i, '')
-                    )
-                  ) {
-                    throw new Error('Expected github.com/owner/repository.');
-                  }
-
-                  const normalized =
-                    'https://github.com/' +
-                    parts[0] + '/' +
-                    parts[1].replace(/\.git$/i, '');
-
-                  if (seen.has(normalized.toLowerCase())) {
-                    warnings.push(
-                      label + ': duplicate repository URL.'
-                    );
-                    continue;
-                  }
-
-                  seen.add(normalized.toLowerCase());
-                  valid.push(normalized);
-
-                } catch (error) {
-                  failures.push(
-                    label + ': invalid URL (' + error.message + ')'
-                  );
-                }
+              if (typeof entry !== "string" || !entry.trim()) {
+                failures.push(`${label}: Expected a non-empty URL string.`);
+                continue;
               }
-            }
 
-            // Run the actual xfcmd package checker.
-            for (const url of valid) {
-              const result = spawnSync(
-                'xfcmd',
-                [
-                  'libck',
-                  url,
-                  '--dry-run',
-                  '--yes'
-                ],
-                {
-                  encoding: 'utf8',
-                  timeout: 90000,
-                  maxBuffer: 1024 * 1024
-                }
-              );
+              let url;
 
-              const output = [
-                result.stdout || '',
-                result.stderr || ''
-              ].join('\n').trim();
+              try {
+                url = new URL(entry.trim());
+              } catch {
+                failures.push(`${label}: Invalid URL: ${entry}`);
+                continue;
+              }
 
-              const shortOutput = output
-                .split('\n')
-                .slice(-35)
-                .join('\n');
-
-              if (result.error) {
+              if (
+                url.protocol !== "https:" ||
+                url.hostname !== "github.com" ||
+                url.username ||
+                url.password ||
+                url.search ||
+                url.hash
+              ) {
                 failures.push(
-                  url + ': xfcmd could not run: ' +
-                  result.error.message
+                  `${label}: Only clean HTTPS GitHub repository URLs are allowed: ${entry}`
                 );
                 continue;
               }
 
-              if (result.status !== 0) {
+              const parts = url.pathname
+                .split("/")
+                .filter(Boolean);
+
+              if (parts.length !== 2) {
                 failures.push(
-                  url + ': xfcmd validation failed.\n' +
-                  '```text\n' + shortOutput + '\n```'
+                  `${label}: Expected https://github.com/owner/repository`
                 );
-              } else {
-                passed.push('xfcmd libck passed: ' + url);
+                continue;
+              }
 
-                const warningLines = output
-                  .split('\n')
-                  .filter(line => /warning:/i.test(line));
+              const [user, repository] = parts;
+              const cleanRepository = repository.replace(/\.git$/i, "");
 
-                for (const line of warningLines) {
-                  warnings.push(url + ': ' + line.trim());
+              if (
+                !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(user) ||
+                !/^[A-Za-z0-9._-]+$/.test(cleanRepository) ||
+                cleanRepository === "." ||
+                cleanRepository === ".."
+              ) {
+                failures.push(`${label}: Invalid GitHub owner or repository name.`);
+                continue;
+              }
+
+              const normalized =
+                `https://github.com/${user}/${cleanRepository}`;
+
+              const key = normalized.toLowerCase();
+
+              if (seen.has(key)) {
+                warnings.push(`${label}: Duplicate repository URL: ${normalized}`);
+                continue;
+              }
+
+              seen.add(key);
+              validUrls.push(normalized);
+            }
+
+            if (remotes.length === 0 && registry) {
+              warnings.push("The registry currently contains no remote libraries.");
+            }
+
+            // Run xfcmd against each valid remote.
+            // URLs are passed as individual process arguments, not shell commands.
+            for (const url of validUrls) {
+              core.info(`Checking ${url}`);
+
+              try {
+                const result = await new Promise((resolve, reject) => {
+                  const { spawn } = require("node:child_process");
+
+                  const child = spawn(
+                    "xfcmd",
+                    ["libck", url, "--dry-run", "--yes"],
+                    {
+                      shell: false,
+                      timeout: 120000,
+                      stdio: ["ignore", "pipe", "pipe"]
+                    }
+                  );
+
+                  let stdout = "";
+                  let stderr = "";
+
+                  child.stdout.on("data", chunk => {
+                    stdout += chunk.toString();
+                  });
+
+                  child.stderr.on("data", chunk => {
+                    stderr += chunk.toString();
+                  });
+
+                  child.on("error", reject);
+
+                  child.on("close", code => {
+                    resolve({ code, stdout, stderr });
+                  });
+                });
+
+                const output = [
+                  result.stdout,
+                  result.stderr
+                ].join("\n").trim();
+
+                if (result.code === 0) {
+                  passed.push(`xfcmd validation passed: ${url}`);
+
+                  if (/warning:/i.test(output)) {
+                    warnings.push(
+                      `xfcmd reported a warning for ${url}:\n${output}`
+                    );
+                  }
+                } else {
+                  failures.push(
+                    `xfcmd validation failed for ${url} (exit ${result.code}):\n${output || "No output returned."}`
+                  );
                 }
+              } catch (error) {
+                failures.push(
+                  `Could not run xfcmd for ${url}: ${error.message}`
+                );
               }
             }
 
-            // Build the PR report.
-            const section = (title, items) => {
-              if (!items.length) return '';
+            // Compose the PR report.
+            const section = (heading, items) => {
+              if (!items.length) return "";
 
-              return '\n### ' + title + '\n' +
-                items.map(item => '- ' + item).join('\n') +
-                '\n';
+              return `### ${heading}\n${items.map(item => `- ${item}`).join("\n")}\n`;
             };
 
             const status = failures.length
-              ? 'Validation failed'
+              ? "Validation failed"
               : warnings.length
-                ? 'Validation passed with warnings'
-                : 'All checks passed';
+                ? "Validation completed with warnings"
+                : "All checks passed";
 
             const body = [
               marker,
-              '## FSCSS Registry Validation',
-              '',
-              '**' + status + '**',
-              '',
-              'Checked the proposed `assets/scripts/libs.json`.',
-              section('Passed', passed),
-              section('Warnings', warnings),
-              section('Failures', failures),
-              '',
-              '---',
-              '*Automated checks by FSCSS Registry PR Validator.*',
-              '*Warnings require maintainer review. Failed checks must be resolved before merging.*'
-            ].join('\n');
+              `## FSCSS Registry Validation`,
+              `**${status}**`,
+              "",
+              `Checked commit: \`${pr.head.sha.slice(0, 7)}\``,
+              `Repositories checked: ${validUrls.length}`,
+              "",
+              section("Passed", passed),
+              section("Warnings", warnings),
+              section("Failures", failures),
+              "",
+              "---",
+              "_Automated validation by the FSCSS Registry PR Checker._"
+            ].join("\n");
 
-            // Update the existing bot comment instead of spamming.
-            const comments = await github.paginate(
-              github.rest.issues.listComments,
-              {
-                owner,
-                repo,
-                issue_number: pr.number,
-                per_page: 100
+            // Find and update this validator's previous comment.
+            // Fork PRs may have read-only tokens, so comment failure
+            // must not hide the validation result.
+            try {
+              const comments = await github.paginate(
+                github.rest.issues.listComments,
+                {
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  per_page: 100
+                }
+              );
+
+              const existing = comments.find(comment =>
+                comment.user?.type === "Bot" &&
+                comment.body?.includes(marker)
+              );
+
+              if (existing) {
+                await github.rest.issues.updateComment({
+                  owner,
+                  repo,
+                  comment_id: existing.id,
+                  body
+                });
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: pr.number,
+                  body
+                });
               }
-            );
 
-            const previous = comments.find(comment =>
-              comment.user.type === 'Bot' &&
-              comment.body.includes(marker)
-            );
+              core.info("PR validation comment published.");
+            } catch (error) {
+              core.warning(
+                `Could not publish PR comment: ${error.message}`
+              );
 
-            if (previous) {
-              await github.rest.issues.updateComment({
-                owner,
-                repo,
-                comment_id: previous.id,
-                body
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: pr.number,
-                body
-              });
+              await core.summary
+                .addHeading("FSCSS Registry Validation")
+                .addRaw(body.replace(marker, ""))
+                .write();
             }
 
-            // Fail the check only after the comment is published.
+            // Publish the report in the Actions job summary as well.
+            await core.summary
+              .addHeading("FSCSS Registry Validation")
+              .addRaw(body.replace(marker, ""))
+              .write();
+
+            // Fail the GitHub Actions check if validation failed.
             if (failures.length) {
               core.setFailed(
-                failures.length + ' registry validation failure(s).'
+                `${failures.length} registry validation failure(s) found.`
               );
+            } else {
+              core.info("Registry validation completed successfully.");
             }
