@@ -54,7 +54,7 @@
         animation: motion-kit-fade-in
                    var(--mk-duration, var(--motion-duration))
                    var(--motion-ease)
-                   both;
+                   backwards;
     }
 `
 }
@@ -94,7 +94,7 @@
         animation: motion-kit-slide-up
                    var(--mk-duration, var(--motion-duration))
                    var(--motion-ease)
-                   both;
+                   backwards;
     }
 `
 }
