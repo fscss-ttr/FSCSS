@@ -1,23 +1,32 @@
+
 {
-  "name": "fscss",
-  "version": "1.2.6",
-  "description": "Figured Shorthand Cascading Style Sheet",
+  "name": "@fscss-ttr/registry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The official remote module registry and ecosystem resources for FSCSS (Figured Shorthand Cascading Style Sheet).",
+  "keywords": [
+    "fscss",
+    "css",
+    "css-preprocessor",
+    "fscss-modules",
+    "css-modules",
+    "module-registry",
+    "xfcmd"
+  ],
+  "homepage": "https://fscss.devtem.org/libraries",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fscss-ttr/FSCSS.git"
+    "url": "https://github.com/fscss-ttr/FSCSS.git"
   },
-  "keywords": [
-    "node",
-    "figsh_css",
-    "fs-css", 
-    "fscss", 
-    "xfscss", 
-    "css_tool",
-  ],
-  "author": "fscss-ttr",
-  "license": "MIT",
   "bugs": {
     "url": "https://github.com/fscss-ttr/FSCSS/issues"
   },
-  "homepage": "https://github.com/fscss-ttr/FSCSS#readme"
+  "scripts": {
+    "check": "node -e \"const fs=require('node:fs'); const data=JSON.parse(fs.readFileSync('assets/scripts/libs.json','utf8')); if (!data || !Array.isArray(data.remotes)) throw new Error('Expected a remotes array'); console.log('Registry JSON is valid.');\"",
+    "test": "npm run check"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
+
