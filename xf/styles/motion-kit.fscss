@@ -1,37 +1,38 @@
 /* ==============================================
-                  MOTION KIT
+   MOTION KIT
    Version: 0.1.1
    Developer: Ebele
-   GitHub | ebele-4a-reason
+   GitHub: ebele-4a-reason
 ============================================== */
 
 
-/* ==============================================
-                  MOTION ROOT
-============================================== */
+/* ----------------------------------------------
+   MOTION ROOT
+   Shared settings used by all helpers
+---------------------------------------------- */
 
 @define xy-motion-root() {
-    --motion-duration: 300ms;
-    --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --motion-distance: 1rem;
-    --motion-stagger-delay: 80ms;
+  --motion-duration: 300ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-distance: 1rem;
+  --motion-stagger-delay: 80ms;
 }
 
 :root {
-    @xy-motion-root()
+  @xy-motion-root()
 }
 
 
-/* ==============================================
-                    FADE IN
-============================================== */
+/* ----------------------------------------------
+   FADE IN
+---------------------------------------------- */
 
 @define xy-fade-in-keyframes() {
 `
-    @keyframes motion-kit-fade-in {
-        from { opacity: 0; }
-        to   { opacity: 1; }
-    }
+  @keyframes motion-kit-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
 `
 }
 
@@ -39,32 +40,32 @@
 
 @define xy-fade-in(selector) {
 `
-    @use(selector) {
-        animation: motion-kit-fade-in
-                   var(--mk-duration, var(--motion-duration))
-                   var(--motion-ease)
-                   backwards;
-    }
+  @use(selector) {
+    animation: motion-kit-fade-in
+               var(--mk-duration, var(--motion-duration))
+               var(--motion-ease)
+               backwards;
+  }
 `
 }
 
 
-/* ==============================================
-                    SLIDE UP
-============================================== */
+/* ----------------------------------------------
+   SLIDE UP
+---------------------------------------------- */
 
 @define xy-slide-up-keyframes() {
 `
-    @keyframes motion-kit-slide-up {
-        from {
-            opacity: 0;
-            transform: translateY(var(--motion-distance));
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+  @keyframes motion-kit-slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance));
     }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 `
 }
 
@@ -72,38 +73,39 @@
 
 @define xy-slide-up(selector) {
 `
-    @use(selector) {
-        animation: motion-kit-slide-up
-                   var(--mk-duration, var(--motion-duration))
-                   var(--motion-ease)
-                   backwards;
-    }
+  @use(selector) {
+    animation: motion-kit-slide-up
+               var(--mk-duration, var(--motion-duration))
+               var(--motion-ease)
+               backwards;
+  }
 `
 }
 
 
-/* ==============================================
-                  HOVER LIFT
-============================================== */
+/* ----------------------------------------------
+   HOVER LIFT
+---------------------------------------------- */
 
 @define xy-hover-lift(selector) {
 `
-    @use(selector) {
-        transition: transform
-                    var(--mk-duration, var(--motion-duration))
-                    var(--motion-ease);
-    }
+  @use(selector) {
+    transition: transform
+                var(--mk-duration, var(--motion-duration))
+                var(--motion-ease);
+  }
 
-    @use(selector):hover {
-        transform: translateY(calc(var(--motion-distance) * -0.5));
-    }
+  @use(selector):hover {
+    transform: translateY(calc(var(--motion-distance) * -0.5));
+  }
 `
 }
 
 
-/* ==============================================
-                    STAGGER
-============================================== */
+/* ----------------------------------------------
+   STAGGER
+   Adds increasing animation-delay to children
+---------------------------------------------- */
 
 @define xy-stagger(selector, n:8) {
 `
@@ -117,16 +119,17 @@
 }
 
 
-/* ==============================================
-              REDUCED MOTION
-============================================== */
+/* ----------------------------------------------
+   REDUCED MOTION
+   Respects user preference for less motion
+---------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
