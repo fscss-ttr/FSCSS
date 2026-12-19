@@ -1,38 +1,45 @@
 /* ==============================================
-   MOTION KIT
-   Version: 0.1.1
+                  MOTION KIT
+   Version: 0.2.0
    Developer: Ebele
-   GitHub: ebele-4a-reason
+   GitHub | ebele-4a-reason
 ============================================== */
 
 
-/* ----------------------------------------------
-   MOTION ROOT
+/* ==============================================
+                 MOTION ROOT
    Shared settings used by all helpers
----------------------------------------------- */
+============================================== */
 
 @define xy-motion-root() {
-  --motion-duration: 300ms;
-  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --motion-distance: 1rem;
-  --motion-stagger-delay: 80ms;
+    --motion-duration: 400ms;
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-distance: 1.25rem;
+    --motion-stagger-delay: 80ms;
+    --motion-scale: 0.92;
 }
 
 :root {
-  @xy-motion-root()
+    @xy-motion-root()
 }
 
 
-/* ----------------------------------------------
-   FADE IN
----------------------------------------------- */
+/* Per-element overrides (set these on any element):
+   --mk-duration, --mk-easing, --mk-delay,
+   --mk-lift (hover-lift), --mk-stagger-delay (stagger) */
+
+
+/* ==============================================
+                   FADE IN
+   Fades elements from invisible to visible
+============================================== */
 
 @define xy-fade-in-keyframes() {
 `
-  @keyframes motion-kit-fade-in {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
+    @keyframes motion-kit-fade-in {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+    }
 `
 }
 
@@ -40,32 +47,63 @@
 
 @define xy-fade-in(selector) {
 `
-  @use(selector) {
-    animation: motion-kit-fade-in
-               var(--mk-duration, var(--motion-duration))
-               var(--motion-ease)
-               backwards;
-  }
+    @use(selector) {
+        animation: motion-kit-fade-in
+                   var(--mk-duration, var(--motion-duration))
+                   var(--mk-easing, var(--motion-ease))
+                   var(--mk-delay, 0s)
+                   backwards;
+    }
 `
 }
 
 
-/* ----------------------------------------------
-   SLIDE UP
----------------------------------------------- */
+/* ==============================================
+                   FADE OUT
+   Fades elements from visible to invisible
+============================================== */
+
+@define xy-fade-out-keyframes() {
+`
+    @keyframes motion-kit-fade-out {
+        from { opacity: 1; }
+        to   { opacity: 0; }
+    }
+`
+}
+
+@xy-fade-out-keyframes()
+
+@define xy-fade-out(selector) {
+`
+    @use(selector) {
+        animation: motion-kit-fade-out
+                   var(--mk-duration, var(--motion-duration))
+                   var(--mk-easing, var(--motion-ease))
+                   var(--mk-delay, 0s)
+                   both;
+    }
+`
+}
+
+
+/* ==============================================
+                   SLIDE UP
+   Fades in while sliding upward
+============================================== */
 
 @define xy-slide-up-keyframes() {
 `
-  @keyframes motion-kit-slide-up {
-    from {
-      opacity: 0;
-      transform: translateY(var(--motion-distance));
+    @keyframes motion-kit-slide-up {
+        from {
+            opacity: 0;
+            transform: translateY(var(--motion-distance));
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
 `
 }
 
@@ -73,39 +111,181 @@
 
 @define xy-slide-up(selector) {
 `
-  @use(selector) {
-    animation: motion-kit-slide-up
-               var(--mk-duration, var(--motion-duration))
-               var(--motion-ease)
-               backwards;
-  }
+    @use(selector) {
+        animation: motion-kit-slide-up
+                   var(--mk-duration, var(--motion-duration))
+                   var(--mk-easing, var(--motion-ease))
+                   var(--mk-delay, 0s)
+                   backwards;
+    }
 `
 }
 
 
-/* ----------------------------------------------
-   HOVER LIFT
----------------------------------------------- */
+/* ==============================================
+                  SLIDE DOWN
+   Fades in while sliding downward
+============================================== */
+
+@define xy-slide-down-keyframes() {
+`
+    @keyframes motion-kit-slide-down {
+        from {
+            opacity: 0;
+            transform: translateY(calc(var(--motion-distance) * -1));
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`
+}
+
+@xy-slide-down-keyframes()
+
+@define xy-slide-down(selector) {
+`
+    @use(selector) {
+        animation: motion-kit-slide-down
+                   var(--mk-duration, var(--motion-duration))
+                   var(--mk-easing, var(--motion-ease))
+                   var(--mk-delay, 0s)
+                   backwards;
+    }
+`
+}
+
+
+/* ==============================================
+                  SLIDE LEFT
+   Fades in while sliding from right to left
+============================================== */
+
+@define xy-slide-left-keyframes() {
+`
+    @keyframes motion-kit-slide-left {
+        from {
+            opacity: 0;
+            transform: translateX(var(--motion-distance));
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+`
+}
+
+@xy-slide-left-keyframes()
+
+@define xy-slide-left(selector) {
+`
+    @use(selector) {
+        animation: motion-kit-slide-left
+                   var(--mk-duration, var(--motion-duration))
+                   var(--mk-easing, var(--motion-ease))
+                   var(--mk-delay, 0s)
+                   backwards;
+    }
+`
+}
+
+
+/* ==============================================
+                 SLIDE RIGHT
+   Fades in while sliding from left to right
+============================================== */
+
+@define xy-slide-right-keyframes() {
+`
+    @keyframes motion-kit-slide-right {
+        from {
+            opacity: 0;
+            transform: translateX(calc(var(--motion-distance) * -1));
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+`
+}
+
+@xy-slide-right-keyframes()
+
+@define xy-slide-right(selector) {
+`
+    @use(selector) {
+        animation: motion-kit-slide-right
+                   var(--mk-duration, var(--motion-duration))
+                   var(--mk-easing, var(--motion-ease))
+                   var(--mk-delay, 0s)
+                   backwards;
+    }
+`
+}
+
+
+/* ==============================================
+                   SCALE IN
+   Fades in while scaling up from a smaller size
+============================================== */
+
+@define xy-scale-in-keyframes() {
+`
+    @keyframes motion-kit-scale-in {
+        from {
+            opacity: 0;
+            transform: scale(var(--motion-scale));
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+`
+}
+
+@xy-scale-in-keyframes()
+
+@define xy-scale-in(selector) {
+`
+    @use(selector) {
+        animation: motion-kit-scale-in
+                   var(--mk-duration, var(--motion-duration))
+                   var(--mk-easing, var(--motion-ease))
+                   var(--mk-delay, 0s)
+                   backwards;
+    }
+`
+}
+
+
+/* ==============================================
+                  HOVER LIFT
+   Slightly lifts the element on hover
+============================================== */
 
 @define xy-hover-lift(selector) {
 `
-  @use(selector) {
-    transition: transform
-                var(--mk-duration, var(--motion-duration))
-                var(--motion-ease);
-  }
+    @use(selector) {
+        transition: transform
+                    var(--mk-duration, var(--motion-duration))
+                    var(--mk-easing, var(--motion-ease));
+    }
 
-  @use(selector):hover {
-    transform: translateY(calc(var(--motion-distance) * -0.5));
-  }
+    @use(selector):hover {
+        transform: translateY(var(--mk-lift, calc(var(--motion-distance) * -0.5)));
+    }
 `
 }
 
 
-/* ----------------------------------------------
-   STAGGER
-   Adds increasing animation-delay to children
----------------------------------------------- */
+/* ==============================================
+                   STAGGER
+   Adds sequential animation delays to children
+============================================== */
 
 @define xy-stagger(selector, n:8) {
 `
@@ -113,23 +293,23 @@
 
   @use(selector):nth-child(@arr._xy-@use(n)-stagger[]) {
     $i: @arr._xy-@use(n)-stagger[];
-    animation-delay: calc(var(--motion-stagger-delay) * $i!);
+    animation-delay: calc(var(--mk-stagger-delay, var(--motion-stagger-delay)) * $i!);
   }
 `
 }
 
 
-/* ----------------------------------------------
-   REDUCED MOTION
-   Respects user preference for less motion
----------------------------------------------- */
+/* ==============================================
+                REDUCED MOTION
+   Respects user's reduced motion preference
+============================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
