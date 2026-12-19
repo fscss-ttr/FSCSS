@@ -290,7 +290,7 @@
 @define xy-stagger(selector, n:8) {
 `
   @arr _xy-@use(n)-stagger[count(@use(n), 1)]
-
+  empty{/* preserve */} 
   @use(selector):nth-child(@arr._xy-@use(n)-stagger[]) {
     $i: @arr._xy-@use(n)-stagger[];
     animation-delay: calc(var(--mk-stagger-delay, var(--motion-stagger-delay)) * $i!);
