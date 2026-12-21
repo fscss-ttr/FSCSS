@@ -1,0 +1,337 @@
+/* ============================================================
+   nx-graphs.fscss
+   Pure-CSS radial / fan link graphs for the FSCSS ecosystem
+   Hub · Metric stack · uri()-masked tree wires · Target chips
+   Requires FSCSS ≥ 1.2.7  (uri + @arr + inline)
+   No SVG DOM · No canvas
+   MIT License
+   ============================================================ */
+
+@define nx-root(root:root){`
+:@use(root){
+  --nx-bg: #05070d;
+  --nx-card: rgba(14, 20, 34, 0.94);
+  --nx-card-hot: rgba(20, 30, 50, 0.98);
+  --nx-border: rgba(120, 160, 255, 0.15);
+  --nx-border-hot: rgba(160, 200, 255, 0.58);
+  --nx-text: #e8eefc;
+  --nx-muted: #8b9bb8;
+  --nx-accent: #6ea8ff;
+  --nx-accent-2: #5eead4;
+  --nx-glow: rgba(100, 160, 255, 0.5);
+  --nx-font: "Inter", system-ui, sans-serif;
+  --nx-hub-size: 100px;
+}
+`}
+
+@define nx-page(st:body){`
+@use(st){
+  margin: 0;
+  min-height: 100vh;
+  background: var(--nx-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+  font-family: var(--nx-font);
+  color: var(--nx-text);
+}
+`}
+
+@define nx-stage(st:.nx-stage){`
+@use(st){
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  aspect-ratio: 1000 / 580;
+  max-height: 92vh;
+  background:
+    radial-gradient(ellipse 65% 50% at 26% 48%, rgba(40, 85, 170, 0.2), transparent 55%),
+    radial-gradient(ellipse 40% 35% at 75% 50%, rgba(30, 100, 130, 0.07), transparent 50%),
+    var(--nx-bg);
+  border-radius: 20px;
+  border: 1px solid var(--nx-border);
+  overflow: hidden;
+  font-family: var(--nx-font);
+  color: var(--nx-text);
+  box-sizing: border-box;
+}
+`}
+
+@define nx-hub(st:.nx-hub){`
+@use(st){
+  position: absolute;
+  left: 4%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17%;
+  z-index: 6;
+  text-align: center;
+}
+@use(st) .nx-hub-orb {
+  width: var(--nx-hub-size);
+  height: var(--nx-hub-size);
+  max-width: 100%;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  background:
+    radial-gradient(circle at 30% 26%, #c4dbff 0%, #4d82e8 36%, #1a3c80 60%, #050c1a 78%);
+  box-shadow:
+    0 0 32px var(--nx-glow),
+    0 0 64px rgba(70, 130, 255, 0.3),
+    0 0 110px rgba(50, 100, 220, 0.12),
+    inset 0 0 24px rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--nx-border-hot);
+  position: relative;
+}
+@use(st) .nx-hub-orb::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px solid rgba(140, 180, 255, 0.2);
+  animation: nx-pulse 3.5s ease-in-out infinite;
+}
+@keyframes nx-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.09); opacity: 0.1; }
+}
+@use(st) .nx-hub-title {
+  font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 2px;
+}
+@use(st) .nx-hub-sub {
+  font-size: clamp(0.58rem, 1.1vw, 0.68rem);
+  color: var(--nx-muted);
+  margin: 0;
+}
+`}
+
+@define nx-stack(st:.nx-stack){`
+@use(st){
+  position: absolute;
+  left: 23%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  z-index: 7;
+  width: 20%;
+  max-width: 210px;
+}
+`}
+
+@define nx-node(st:.nx-node){`
+@use(st){
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.55em 0.75em;
+  background: var(--nx-card);
+  border: 1px solid var(--nx-border);
+  border-radius: 10px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 5px 18px rgba(0,0,0,0.35);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+  position: relative;
+}
+@use(st):hover {
+  border-color: var(--nx-border-hot);
+  box-shadow: 0 0 18px rgba(100,160,255,.18);
+}
+@use(st).is-active {
+  border-color: var(--nx-border-hot);
+  background: var(--nx-card-hot);
+  box-shadow:
+    0 0 0 1px rgba(160,200,255,.28),
+    0 0 26px rgba(100,160,255,.32),
+    0 6px 20px rgba(0,0,0,.4);
+}
+@use(st).is-active .nx-count {
+  color: #d0e4ff;
+  text-shadow: 0 0 10px rgba(140,190,255,.55);
+}
+@use(st) .nx-count {
+  font-size: 1.05em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 1.5em;
+}
+@use(st) .nx-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+@use(st) .nx-meta strong {
+  font-size: 0.72em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@use(st) .nx-meta span {
+  font-size: 0.62em;
+  color: var(--nx-muted);
+}
+`}
+
+@define nx-wires(st:.nx-wires, n:16){`
+@use(st){
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(140, 190, 255, 0.35) 38%,
+    rgba(180, 220, 255, 0.9) 70%,
+    rgba(220, 240, 255, 1) 100%
+  );
+  filter: drop-shadow(0 0 3px rgba(120, 180, 255, 0.55))
+          drop-shadow(0 0 8px rgba(100, 160, 255, 0.25));
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 1000 580' fill='none'>
+    <g stroke='black' stroke-width='1.8' stroke-linecap='round'>
+      <path d='M145 290C195 268 220 252 245 245'/>
+      <path d='M145 290C200 282 225 278 245 275'/>
+      <path d='M145 290C200 295 225 300 245 305'/>
+      <path d='M145 290C195 312 220 322 245 332'/>
+      <path d='M145 290C195 328 215 342 245 358'/>
+inline("{}
+@arr _nxw-@use(n)[count(@use(n), 1)]
+@arr._nxw-@use(n)[] {
+  $i: @arr._nxw-@use(n)[];
+  <path d='M450 290C num(520 + <$i - 1> * 2) num(290 - 105 + <$i - 1> * 210 / <@use(n) - 1>) num(640 + <$i - 1>) num(40 + <$i - 1> * 487.5 / <@use(n) - 1> * 0.55) 775 num(40 + <$i - 1> * 487.5 / <@use(n) - 1>)'/>
+}
+")
+    </g>
+    <g fill='black'>
+      <circle cx='450' cy='290' r='4'/>
+inline("{}
+@arr _nxt-@use(n)[count(@use(n), 1)]
+@arr._nxt-@use(n)[] {
+  $i: @arr._nxt-@use(n)[];
+  <circle cx='775' cy='num(40 + <$i - 1> * 487.5 / <@use(n) - 1>)' r='2.6'/>
+}
+")
+    </g>
+  </svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 1000 580' fill='none'>
+    <g stroke='black' stroke-width='1.8' stroke-linecap='round'>
+      <path d='M145 290C195 268 220 252 245 245'/>
+      <path d='M145 290C200 282 225 278 245 275'/>
+      <path d='M145 290C200 295 225 300 245 305'/>
+      <path d='M145 290C195 312 220 322 245 332'/>
+      <path d='M145 290C195 328 215 342 245 358'/>
+inline("{}
+@arr _nxw2-@use(n)[count(@use(n), 1)]
+@arr._nxw2-@use(n)[] {
+  $i: @arr._nxw2-@use(n)[];
+  <path d='M450 290C num(520 + <$i - 1> * 2) num(290 - 105 + <$i - 1> * 210 / <@use(n) - 1>) num(640 + <$i - 1>) num(40 + <$i - 1> * 487.5 / <@use(n) - 1> * 0.55) 775 num(40 + <$i - 1> * 487.5 / <@use(n) - 1>)'/>
+}
+")
+    </g>
+    <g fill='black'>
+      <circle cx='450' cy='290' r='4'/>
+inline("{}
+@arr _nxt2-@use(n)[count(@use(n), 1)]
+@arr._nxt2-@use(n)[] {
+  $i: @arr._nxt2-@use(n)[];
+  <circle cx='775' cy='num(40 + <$i - 1> * 487.5 / <@use(n) - 1>)' r='2.6'/>
+}
+")
+    </g>
+  </svg>")");
+}
+`}
+
+@define nx-beam(st:.nx-beam){`
+@use(st){
+  position: absolute;
+  left: 38%;
+  top: 50%;
+  width: 30%;
+  height: 28%;
+  transform: translateY(-50%);
+  background: radial-gradient(
+    ellipse at 0% 50%,
+    rgba(160, 210, 255, 0.4) 0%,
+    rgba(100, 160, 255, 0.12) 40%,
+    transparent 72%
+  );
+  filter: blur(12px);
+  pointer-events: none;
+  z-index: 2;
+}
+`}
+
+@define nx-targets(st:.nx-targets){`
+@use(st){
+  position: absolute;
+  right: 1.8%;
+  top: 0;
+  bottom: 0;
+  width: 21%;
+  max-width: 220px;
+  z-index: 6;
+  pointer-events: none;
+}
+@use(st) .nx-chip {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0.45em 0.7em;
+  background: rgba(8, 12, 22, 0.9);
+  border: 1px solid var(--nx-border);
+  border-radius: 8px;
+  font-size: clamp(0.6rem, 1.15vw, 0.7rem);
+  color: var(--nx-text);
+  pointer-events: auto;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+  transform: translateY(-50%);
+}
+@use(st) .nx-chip:hover {
+  border-color: var(--nx-border-hot);
+  background: rgba(16, 24, 42, 0.96);
+  box-shadow: 0 0 14px rgba(100,160,255,.14);
+}
+@use(st) .nx-chip-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+}
+@use(st) .nx-chip-tags {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+@use(st) .nx-tag {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--nx-accent);
+  opacity: .9;
+}
+@use(st) .nx-tag.t2 { background: var(--nx-accent-2); }
+@use(st) .nx-tag.t3 { background: #fbbf24; }
+@use(st) .nx-tag.t4 { background: #fb7185; }
+`}
