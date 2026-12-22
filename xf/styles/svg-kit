@@ -1,0 +1,288 @@
+/* ============================================================
+   svg-kit.fscss
+   Pure-CSS animated SVG generation for the FSCSS ecosystem
+   uri() · @define · @arr · minimal HTML
+   Requires FSCSS ≥ 1.2.7
+   MIT License
+   ============================================================ */
+
+/* ---------- tokens ---------- */
+@define svg-color(color: #6ea8ff){
+  --svg-color: @use(color);
+}
+
+@define svg-size(size: 24px){
+  --svg-size: @use(size);
+}
+
+@define svg-root(root:root){`
+:@use(root){
+  --svg-color: #6ea8ff;
+  --svg-size: 24px;
+  --svg-stroke: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='svg-'] { animation: none !important; }
+}
+`}
+
+/* ---------- base mask element ---------- */
+@define svg-base(elem: .svg, size: 24px){`
+@use(elem){
+  display: inline-block;
+  width: var(--svg-size, @use(size));
+  height: var(--svg-size, @use(size));
+  background-color: var(--svg-color, #6ea8ff);
+  vertical-align: middle;
+  flex-shrink: 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+`}
+
+/* ============================================================
+   SHAPES - uri()-encoded masks, each with its own motion
+   ============================================================ */
+
+@define svg-circle(class: .svg-circle){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='black'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='black'/></svg>")");
+  animation: svg-breathe 2s ease-in-out infinite;
+}
+@keyframes svg-breathe { 50% { transform: scale(.75); opacity: .6; } }
+`}
+
+@define svg-ring(class: .svg-ring, sw: 2){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><circle cx='12' cy='12' r='9' stroke='black' stroke-width='@use(sw)'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><circle cx='12' cy='12' r='9' stroke='black' stroke-width='@use(sw)'/></svg>")");
+  animation: svg-ripple 1.6s ease-out infinite;
+}
+@keyframes svg-ripple { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+`}
+
+@define svg-disc(class: .svg-disc){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0zM8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0z' fill='black'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24'><path fill-rule='evenodd' d='M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0zM8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0z' fill='black'/></svg>")");
+  animation: svg-breathe 1.4s ease-in-out infinite;
+}
+@keyframes svg-breathe { 50% { transform: scale(.75); opacity: .6; } }
+`}
+
+@define svg-square(class: .svg-square, r: 3){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='@use(r)' fill='black'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='@use(r)' fill='black'/></svg>")");
+  animation: svg-turn 1.8s ease-in-out infinite;
+}
+@keyframes svg-turn { 60%, 100% { transform: rotate(90deg); } }
+`}
+
+@define svg-check(class: .svg-check, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M5 13l4 4L19 7' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-linejoin='round'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M5 13l4 4L19 7' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-linejoin='round'/></svg>")");
+  animation: svg-draw 2s ease-out infinite;
+}
+@keyframes svg-draw { from { clip-path: inset(0 100% 0 0); } 40%, 100% { clip-path: inset(0); } }
+`}
+
+@define svg-x(class: .svg-x, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round'/></svg>")");
+  animation: svg-shake 1.6s ease-in-out infinite;
+}
+@keyframes svg-shake { 10%, 30% { transform: translateX(-3px); } 20%, 40% { transform: translateX(3px); } 50% { transform: none; } }
+`}
+
+@define svg-plus(class: .svg-plus, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M12 5v14M5 12h14' stroke='black' stroke-width='@use(sw)' stroke-linecap='round'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M12 5v14M5 12h14' stroke='black' stroke-width='@use(sw)' stroke-linecap='round'/></svg>")");
+  animation: svg-turn 2s ease-in-out infinite;
+}
+@keyframes svg-turn { 60%, 100% { transform: rotate(90deg); } }
+`}
+
+@define svg-arrow-right(class: .svg-arrow-right, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M5 12h14M13 6l6 6-6 6' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-linejoin='round'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M5 12h14M13 6l6 6-6 6' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-linejoin='round'/></svg>")");
+  animation: svg-nudge 1s ease-in-out infinite;
+}
+@keyframes svg-nudge { 50% { transform: translateX(4px); } }
+`}
+
+@define svg-chevron-down(class: .svg-chevron-down, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M6 9l6 6 6-6' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-linejoin='round'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><path d='M6 9l6 6 6-6' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-linejoin='round'/></svg>")");
+  animation: svg-drop 1.2s ease-in-out infinite;
+}
+@keyframes svg-drop { 50% { transform: translateY(4px); } }
+`}
+
+@define svg-star(class: .svg-star){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8L12 2.5z' fill='black'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.8 6 21l1.3-6.7-5-4.7 6.8-.8L12 2.5z' fill='black'/></svg>")");
+  animation: svg-twinkle 1.8s ease-in-out infinite;
+}
+@keyframes svg-twinkle { 50% { transform: scale(1.2) rotate(36deg); opacity: .7; } }
+`}
+
+@define svg-heart(class: .svg-heart){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M12 21s-7.2-4.6-9.4-8.2C.8 9.6 2.2 6 5.5 5.2 7.6 4.7 9.7 5.6 12 8c2.3-2.4 4.4-3.3 6.5-2.8 3.3.8 4.7 4.4 2.9 7.6C19.2 16.4 12 21 12 21z' fill='black'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M12 21s-7.2-4.6-9.4-8.2C.8 9.6 2.2 6 5.5 5.2 7.6 4.7 9.7 5.6 12 8c2.3-2.4 4.4-3.3 6.5-2.8 3.3.8 4.7 4.4 2.9 7.6C19.2 16.4 12 21 12 21z' fill='black'/></svg>")");
+  animation: svg-beat 1.2s ease-in-out infinite;
+}
+@keyframes svg-beat { 15%, 45% { transform: scale(1.25); } 30%, 60% { transform: scale(1); } }
+`}
+
+@define svg-bolt(class: .svg-bolt){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M13 2L4 14h7l-1 8 10-14h-7l0-6z' fill='black'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M13 2L4 14h7l-1 8 10-14h-7l0-6z' fill='black'/></svg>")");
+  animation: svg-flash 1.8s linear infinite;
+}
+@keyframes svg-flash { 8%, 16% { opacity: .2; } 12%, 20% { opacity: 1; } }
+`}
+
+@define svg-blob(class: .svg-blob){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M12 3c3 0 5 1.5 6.2 3.8 1.5 2.8.8 5.5-.5 7.2-1.2 1.6-1.5 3.2-3.2 4.2-2 1.2-4.5 1-6.3-.2-1.6-1.1-2.2-2.8-2.8-4.5C4.7 11 4.2 8.5 6 6.2 7.5 4.2 9.5 3 12 3z' fill='black'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24'><path d='M12 3c3 0 5 1.5 6.2 3.8 1.5 2.8.8 5.5-.5 7.2-1.2 1.6-1.5 3.2-3.2 4.2-2 1.2-4.5 1-6.3-.2-1.6-1.1-2.2-2.8-2.8-4.5C4.7 11 4.2 8.5 6 6.2 7.5 4.2 9.5 3 12 3z' fill='black'/></svg>")");
+  animation: svg-wobble 4s ease-in-out infinite;
+}
+@keyframes svg-wobble { 33% { transform: rotate(120deg) scale(1.1, .9); } 66% { transform: rotate(240deg) scale(.9, 1.1); } }
+`}
+
+/* ============================================================
+   ARC / PROGRESS - stroke ring with gap
+   ============================================================ */
+
+@define svg-arc(class: .svg-arc, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><circle cx='12' cy='12' r='9' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='42.4 56.5' transform='rotate(-90 12 12)'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><circle cx='12' cy='12' r='9' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='42.4 56.5' transform='rotate(-90 12 12)'/></svg>")");
+  animation: svg-spin 1.4s cubic-bezier(.6,.1,.4,.9) infinite;
+}
+@keyframes svg-spin { to { transform: rotate(360deg); } }
+`}
+
+@define svg-spinner(class: .svg-spinner, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><circle cx='12' cy='12' r='9' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='14 43' transform='rotate(-90 12 12)'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 24 24' fill='none'><circle cx='12' cy='12' r='9' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='14 43' transform='rotate(-90 12 12)'/></svg>")");
+  animation: svg-spin 0.85s linear infinite;
+}
+@keyframes svg-spin { to { transform: rotate(360deg); } }
+`}
+
+/* ============================================================
+   ARRAY-DRIVEN - N spokes / bars / dots
+   ============================================================ */
+
+@define svg-spokes(st: .svg-spokes, n: 8){`
+@use(st){
+  position: relative;
+  width: var(--svg-size, 48px);
+  height: var(--svg-size, 48px);
+  animation: svg-spin 0.8s steps(@use(n)) infinite;
+}
+@arr _spk-@use(n)[count(@use(n), 1)]
+@use(st) .svg-spoke-@arr._spk-@use(n)[] {
+  $i: @arr._spk-@use(n)[];
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 38%;
+  margin-left: -1px;
+  margin-top: -38%;
+  transform-origin: 50% 100%;
+  transform: rotate(num(<$i - 1> * 360 / @use(n))deg);
+  background: var(--svg-color, #6ea8ff);
+  border-radius: 1px;
+  opacity: num(0.35 + <$i - 1> * 0.65 / <@use(n) - 1>);
+}
+@keyframes svg-spin { to { transform: rotate(360deg); } }
+`}
+
+@define svg-bars(st: .svg-bars, n: 5){`
+@use(st){
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: var(--svg-size, 32px);
+  width: auto;
+}
+@arr _bar-@use(n)[count(@use(n), 1)]
+@use(st) .svg-bar-@arr._bar-@use(n)[] {
+  $i: @arr._bar-@use(n)[];
+  width: 4px;
+  height: num(30 + <$i - 1> * 70 / <@use(n) - 1>)%;
+  background: var(--svg-color, #6ea8ff);
+  border-radius: 2px;
+  opacity: 0.85;
+  transform-origin: bottom;
+  animation: svg-eq 0.9s ease-in-out infinite;
+  animation-delay: num(<$i - 1> * 0.12)s;
+}
+@keyframes svg-eq { 50% { transform: scaleY(.35); } }
+`}
+
+@define svg-dots(st: .svg-dots, n: 3){`
+@use(st){
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@arr _dot-@use(n)[count(@use(n), 1)]
+@use(st) .svg-dot-@arr._dot-@use(n)[] {
+  $i: @arr._dot-@use(n)[];
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--svg-color, #6ea8ff);
+  animation: svg-pulse-dot 1.2s ease-in-out infinite;
+  animation-delay: num(<$i - 1> * 0.15)s;
+  opacity: 0.9;
+}
+@keyframes svg-pulse-dot {
+  0%, 100% { transform: scale(0.75); opacity: 0.4; }
+  50% { transform: scale(1); opacity: 1; }
+}
+`}
+
+/* ============================================================
+   PACK - common set in one call
+   ============================================================ */
+
+@define svg-pack(){`
+@svg-root()
+@svg-base(.svg)
+@svg-circle(.svg-circle)
+@svg-ring(.svg-ring)
+@svg-disc(.svg-disc)
+@svg-square(.svg-square)
+@svg-check(.svg-check)
+@svg-x(.svg-x)
+@svg-plus(.svg-plus)
+@svg-arrow-right(.svg-arrow-right)
+@svg-chevron-down(.svg-chevron-down)
+@svg-star(.svg-star)
+@svg-heart(.svg-heart)
+@svg-bolt(.svg-bolt)
+@svg-blob(.svg-blob)
+@svg-arc(.svg-arc)
+@svg-spinner(.svg-spinner)
+`}
