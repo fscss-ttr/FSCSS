@@ -1,0 +1,101 @@
+/* ============================================================
+   parrot.fscss
+   Line-art parrot · uri() masks · div-only HTML
+   ::before = body, ::after = lower beak (hinged)
+   Mouth range: 0 (shut) to 100 (wide open)
+   Requires FSCSS >= 1.2.7
+   MIT
+   ============================================================ */
+
+@define parrot-root(root:root){`
+:@use(root){
+  --parrot-size: 220px;
+  --parrot-color: #1a1a1a;
+}
+`}
+
+@define parrot-size(size: 220px){
+  --parrot-size: @use(size);
+}
+
+@define parrot-color(color: #1a1a1a){
+  --parrot-color: @use(color);
+}
+
+@define parrot-host(st: .parrot){`
+@use(st){
+  position: relative;
+  width: var(--parrot-size, 220px);
+  aspect-ratio: 200 / 280;
+}
+@use(st)::before, @use(st)::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--parrot-color, #1a1a1a);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+@use(st)::before{
+  -webkit-mask-image: url("uri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 280' fill='none'><g stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M72 58C78 34 102 22 122 28C146 36 156 58 154 82C162 98 166 122 158 142'/><path d='M72 58C52 56 36 70 36 92C36 102 40 110 46 115C46 102 52 93 64 90C70 88 75 88 80 89'/><path d='M72 58C81 66 84 78 80 89'/><path d='M79 101C70 116 68 138 78 158C86 176 96 186 108 193'/><path d='M84 52C94 40 114 42 119 58C122 73 110 84 88 85'/><path d='M110 102C134 96 156 118 158 146C159 166 155 180 150 191C130 182 111 160 108 136C106 120 106 108 110 102Z'/><path d='M118 128C132 132 145 143 154 157'/><path d='M119 149C130 154 141 164 149 176'/><path d='M128 170C135 174 142 180 146 186'/><path d='M122 172C126 182 131 189 138 194'/><path d='M18 199C60 192 130 192 184 196'/><path d='M18 212C50 207 70 206 90 206'/><path d='M122 206C145 206 165 207 184 210'/><path d='M101 189C93 191 90 200 93 210'/><path d='M107 191C101 196 101 204 104 211'/><path d='M113 191C114 196 116 203 119 209'/><path d='M130 193C124 196 123 204 126 211'/><path d='M136 194C136 200 138 205 141 209'/><path d='M112 206C118 232 134 258 160 276C162 250 154 224 146 206'/><path d='M128 207C134 232 144 254 156 270'/><path d='M80 89C81 93 80 97 79 101'/><circle cx='100' cy='59' r='8'/><circle cx='100' cy='59' r='3' fill='black'/></g></svg>")");
+  mask-image: url("uri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 280' fill='none'><g stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M72 58C78 34 102 22 122 28C146 36 156 58 154 82C162 98 166 122 158 142'/><path d='M72 58C52 56 36 70 36 92C36 102 40 110 46 115C46 102 52 93 64 90C70 88 75 88 80 89'/><path d='M72 58C81 66 84 78 80 89'/><path d='M79 101C70 116 68 138 78 158C86 176 96 186 108 193'/><path d='M84 52C94 40 114 42 119 58C122 73 110 84 88 85'/><path d='M110 102C134 96 156 118 158 146C159 166 155 180 150 191C130 182 111 160 108 136C106 120 106 108 110 102Z'/><path d='M118 128C132 132 145 143 154 157'/><path d='M119 149C130 154 141 164 149 176'/><path d='M128 170C135 174 142 180 146 186'/><path d='M122 172C126 182 131 189 138 194'/><path d='M18 199C60 192 130 192 184 196'/><path d='M18 212C50 207 70 206 90 206'/><path d='M122 206C145 206 165 207 184 210'/><path d='M101 189C93 191 90 200 93 210'/><path d='M107 191C101 196 101 204 104 211'/><path d='M113 191C114 196 116 203 119 209'/><path d='M130 193C124 196 123 204 126 211'/><path d='M136 194C136 200 138 205 141 209'/><path d='M112 206C118 232 134 258 160 276C162 250 154 224 146 206'/><path d='M128 207C134 232 144 254 156 270'/><path d='M80 89C81 93 80 97 79 101'/><circle cx='100' cy='59' r='8'/><circle cx='100' cy='59' r='3' fill='black'/></g></svg>")");
+}
+`}
+
+/* one bird, mouth set by parameter */
+@define parrot(st: .parrot, open: 0){`
+@parrot-host(@use(st))
+@use(st){
+  --parrot-mouth: @use(open);
+}
+@use(st)::after{
+  -webkit-mask-image: url("uri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 280' fill='none'><g stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M79 101C68 109 54 105 52 95C60 93 72 95 79 101Z'/></g></svg>")");
+  mask-image: url("uri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 280' fill='none'><g stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M79 101C68 109 54 105 52 95C60 93 72 95 79 101Z'/></g></svg>")");
+  transform-origin: 39.5% 36.07%;
+  transform: rotate(calc(var(--parrot-mouth, 0) * -0.4deg));
+  transition: transform 0.15s ease;
+}
+`}
+
+/* presets */
+@define parrot-closed(st: .parrot){`
+@parrot(@use(st), 0)
+`}
+@define parrot-half(st: .parrot){`
+@parrot(@use(st), 50)
+`}
+@define parrot-open(st: .parrot){`
+@parrot(@use(st), 100)
+`}
+
+/* loop: .mouth-1 ... .mouth-N classes. count() needs a literal,
+   so for another length declare your own array and pass its name */
+
+
+@define parrot-steps(st: .parrot, idx: 5, step: 25){`
+@arr parrot-m-@use(idx)-idx[count(@use(idx), 1)]
+empty{ /* preserve */}
+@use(st).mouth-@parrot-m-@use(idx)-idx[]{
+  $i: @arr.parrot-m-@use(idx)-idx[];
+  --parrot-mouth: num(<$i - 1> * @use(step));
+}
+`}
+
+/* talking loop */
+@define parrot-talk(st: .parrot, speed: 0.45s){`
+@use(st)::after{
+  animation: parrot-talk @use(speed) ease-in-out infinite alternate;
+}
+@keyframes parrot-talk {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-34deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @use(st)::after{ animation: none; }
+}
+`}
+
+@define parrot-pack(){`
+@parrot-root()
+`}
+
