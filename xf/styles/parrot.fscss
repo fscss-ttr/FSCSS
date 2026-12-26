@@ -73,7 +73,7 @@
 @define parrot-steps(st: .parrot, idx: 5, step: 25){`
 @arr parrot-m-@use(idx)-idx[count(@use(idx), 1)]
 empty{ /* preserve */}
-@use(st).mouth-@arr.@parrot-m-@use(idx)-idx[]{
+@use(st).mouth-@arr.parrot-m-@use(idx)-idx[]{
   $i: @arr.parrot-m-@use(idx)-idx[];
   --parrot-mouth: num(<$i - 1> * @use(step));
 }
@@ -96,5 +96,4 @@ empty{ /* preserve */}
 @define parrot-pack(){`
 @parrot-root()
 `}
-
 
