@@ -68,14 +68,12 @@
 @parrot(@use(st), 100)
 `}
 
-/* loop: .mouth-1 ... .mouth-N classes. count() needs a literal,
-   so for another length declare your own array and pass its name */
 
 
 @define parrot-steps(st: .parrot, idx: 5, step: 25){`
 @arr parrot-m-@use(idx)-idx[count(@use(idx), 1)]
 empty{ /* preserve */}
-@use(st).mouth-@parrot-m-@use(idx)-idx[]{
+@use(st).mouth-@arr.@parrot-m-@use(idx)-idx[]{
   $i: @arr.parrot-m-@use(idx)-idx[];
   --parrot-mouth: num(<$i - 1> * @use(step));
 }
@@ -98,4 +96,5 @@ empty{ /* preserve */}
 @define parrot-pack(){`
 @parrot-root()
 `}
+
 
