@@ -24,7 +24,7 @@ The Modern Remote Module Protocol is a core design choice built directly into th
 
 ---
 ## xfcmd 
-xfcmds is the package and automation layer of the FSCSS IDE.
+xfcmds is the package and automation layer of the FSCSS IDE and [XFCMD CLI](https://github.com/fscss-ttr/xfcmd). 
 
 The registry [xfcmds/cmd.json](/xfcmds/) in this repo, which maps packages and commands to scripts.
 
