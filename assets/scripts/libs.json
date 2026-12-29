@@ -1,5 +1,6 @@
 {
   "remotes": [
+    "https://github.com/CJ-Tech17/makedash",
     "https://github.com/fscss-ttr/st-core.fscss",
     "https://github.com/Figsh/Circle-progress.fscss",
     "https://github.com/fscss-ttr/css_snake_case.fscss",
