@@ -1,0 +1,153 @@
+/* ============================================================
+   makedash.fscss
+   Animated dash constructs for the FSCSS ecosystem
+   uri() · stroke-dasharray · pure-CSS loaders & progress
+   Requires FSCSS ≥ 1.2.7
+   MIT License
+   ============================================================ */
+
+/* ---------- tokens ---------- */
+@define dash-color(color: #6ea8ff){
+  --dash-color: @use(color);
+}
+
+@define dash-size(size: 48px){
+  --dash-size: @use(size);
+}
+
+@define dash-root(root:root){`
+:@use(root){
+  --dash-color: #6ea8ff;
+  --dash-size: 48px;
+  --dash-speed: 1s;
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='dash-'] { animation: none !important; }
+}
+`}
+
+/* ---------- base host ---------- */
+@define dash-base(elem: .dash, size: 48px){`
+@use(elem){
+  display: inline-block;
+  width: var(--dash-size, @use(size));
+  height: var(--dash-size, @use(size));
+  vertical-align: middle;
+  flex-shrink: 0;
+  background-color: var(--dash-color, #6ea8ff);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+`}
+
+/* ============================================================
+   DASH CONSTRUCTS
+   ============================================================ */
+
+/* Short-arc spinner */
+@define dash-spinner(class: .dash-spinner, sw: 3){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='28 85' transform='rotate(-90 24 24)'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='28 85' transform='rotate(-90 24 24)'/></svg>")");
+  animation: dash-spin var(--dash-speed, 0.85s) linear infinite;
+}
+@keyframes dash-spin { to { transform: rotate(360deg); } }
+`}
+
+/* Longer arc */
+@define dash-arc(class: .dash-arc, sw: 3){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='70 43' transform='rotate(-90 24 24)'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='70 43' transform='rotate(-90 24 24)'/></svg>")");
+  animation: dash-spin var(--dash-speed, 1.35s) cubic-bezier(.55,.15,.35,.9) infinite;
+}
+@keyframes dash-spin { to { transform: rotate(360deg); } }
+`}
+
+/* Dashed ring */
+@define dash-ring(class: .dash-ring, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='butt' stroke-dasharray='9 7' transform='rotate(-90 24 24)'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='butt' stroke-dasharray='9 7' transform='rotate(-90 24 24)'/></svg>")");
+  animation: dash-spin var(--dash-speed, 1.1s) linear infinite;
+}
+@keyframes dash-spin { to { transform: rotate(360deg); } }
+`}
+
+/* Horizontal dashed line */
+@define dash-line(class: .dash-line, sw: 3){`
+@use(class){
+  width: var(--dash-line-width, 140px);
+  height: calc(@use(sw) * 1px);
+  background-color: var(--dash-color, #6ea8ff);
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 140 8' preserveAspectRatio='none'><line x1='0' y1='4' x2='140' y2='4' stroke='white' stroke-width='@use(sw)' stroke-dasharray='12 8' stroke-linecap='round'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 140 8' preserveAspectRatio='none'><line x1='0' y1='4' x2='140' y2='4' stroke='white' stroke-width='@use(sw)' stroke-dasharray='12 8' stroke-linecap='round'/></svg>")");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-position: 0 50%;
+  mask-position: 0 50%;
+  animation: dash-slide var(--dash-speed, 0.75s) linear infinite;
+}
+@keyframes dash-slide {
+  from {
+    -webkit-mask-position: 0 50%;
+    mask-position: 0 50%;
+  }
+  to {
+    -webkit-mask-position: 40px 50%;
+    mask-position: 40px 50%;
+  }
+}
+`}
+
+/* Square dashed border */
+@define dash-box(class: .dash-box, sw: 2.5){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><rect x='5' y='5' width='38' height='38' rx='5' stroke='black' stroke-width='@use(sw)' stroke-dasharray='10 7' stroke-linecap='butt'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><rect x='5' y='5' width='38' height='38' rx='5' stroke='black' stroke-width='@use(sw)' stroke-dasharray='10 7' stroke-linecap='butt'/></svg>")");
+  animation: dash-spin var(--dash-speed, 2.4s) linear infinite;
+}
+@keyframes dash-spin { to { transform: rotate(360deg); } }
+`}
+
+/* Full ring with breathing animation */
+@define dash-draw(class: .dash-draw, sw: 3){`
+@use(class){
+  -webkit-mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='113' pathLength='113' transform='rotate(-90 24 24)'/></svg>")");
+  mask-image: url("uri("<svg viewBox='0 0 48 48' fill='none'><circle cx='24' cy='24' r='18' stroke='black' stroke-width='@use(sw)' stroke-linecap='round' stroke-dasharray='113' pathLength='113' transform='rotate(-90 24 24)'/></svg>")");
+  animation: dash-breathe 1.8s ease-in-out infinite;
+}
+@keyframes dash-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.94); }
+  50%      { opacity: 1;    transform: scale(1); }
+}
+`}
+
+/* Primary export */
+@define _(class: .dash-spinner, sw: 3){`
+@dash-base(@use(class))
+@dash-spinner(@use(class), @use(sw))
+`}
+
+/* Named alias */
+@define dash(class: .dash-spinner, sw: 3){`
+@_(@use(class), @use(sw))
+`}
+
+/* Complete pack */
+@define dash-pack(){`
+@dash-root()
+@dash-base(.dash)
+@dash-spinner(.dash-spinner)
+@dash-arc(.dash-arc)
+@dash-ring(.dash-ring)
+@dash-line(.dash-line)
+@dash-box(.dash-box)
+@dash-draw(.dash-draw)
+`}
